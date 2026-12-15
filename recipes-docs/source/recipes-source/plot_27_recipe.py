@@ -103,7 +103,8 @@ for name, var in xr_ds.variables.items():
 xr_ds.close()
 
 # 10. Plot the converted xarray Dataset
-fig, ax = plt.subplots(figsize=(10, 5))
+plt.style.use("petroff10")
+fig, ax = plt.subplots(figsize=(8, 6))
 
 for station in range(ds.sizes["timeseries"]):
     # Convert Unix timestamps to UTC datetimes
@@ -130,6 +131,7 @@ for station in range(ds.sizes["timeseries"]):
         time[valid],
         height[valid],
         label=f"Station {station + 1}",
+        s=8,  # reduce marker size to distinguish markers better
     )
 
 ax.set(
