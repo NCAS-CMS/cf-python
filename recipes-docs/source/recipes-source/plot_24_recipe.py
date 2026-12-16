@@ -55,10 +55,10 @@ href = item["assets"][asset]["href"]
 f = cf.read(href)
 
 
+# %%
 # 5. Choose the time index to use in the following analysis. A specific
 # datetime could also be selected, but we use an integer index here
 # for simplicity:
-time_index = 900
 time_index = 900
 
 
@@ -125,6 +125,7 @@ net_surface_radiation = (
 )
 
 
+# %%
 # 10. Calculate the surface albedo as the ratio of upwelling to
 # downwelling shortwave radiation. Albedo represents the fraction
 # of incoming shortwave radiation reflected by the surface and
@@ -139,7 +140,6 @@ surface_albedo = upwell_short / downwell_short
 # and the surface albedo have corresponding CF standard names,
 # whereas the total upwelling and downwelling radiation fields do not so
 # should be described using long names.
-# Add standard names
 net_shortwave_radiation.set_property(
     "standard_name",
     "surface_net_downward_shortwave_flux",
@@ -156,8 +156,6 @@ net_surface_radiation.set_property(
     "standard_name",
     "surface_net_downward_radiative_flux",
 )
-
-# Add long names
 downward_radiation_total.set_property(
     "long_name",
     "Total downwelling shortwave and longwave radiative flux",
@@ -183,8 +181,8 @@ with cfp.gfigure(
 
     cfp.cscale("WhiteYellowOrangeRed", ncols=10)
     # Use an off-white for the lowest colour to distinguish small
-    # albedo values from missing data, which are shown in pure white, by
-    # overriding the first shade in the scale.
+    # albedo values from missing data, which are shown in pure white.
+    # This is done by overriding the first shade in the scale:
     cfp.plotvars.cs[0] = "#fffae6"
     cfp.levs(max=1.0, extend="max")
 
