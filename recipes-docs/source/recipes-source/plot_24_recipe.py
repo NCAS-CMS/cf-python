@@ -16,16 +16,17 @@ import requests
 import cf
 import cfplot as cfp
 
-
 # %%
 # 2. Configure Matplotlib to use LaTeX for text rendering and a serif
 # font:
 import matplotlib.pyplot as plt
 
-plt.rcParams.update({
-    "text.usetex": True,
-    "font.family": "serif",
-})
+plt.rcParams.update(
+    {
+        "text.usetex": True,
+        "font.family": "serif",
+    }
+)
 
 
 # %%
@@ -56,22 +57,13 @@ f = cf.read(href)
 
 
 # %%
-# 5. Choose the time index to use in the following analysis. A specific
-# datetime could also be selected, but we use an integer index here
-# for simplicity:
-time_index = 900
-
-
-# %%
-# 6. Next, investigate the surface shortwave and longwave radiation
-# fluxes. We extract the four original fields, corresponding to
-# upwelling and downwelling shortwave and longwave radiation:
-upwell_short = f.select_by_identity(
-    "surface_upwelling_shortwave_flux_in_air"
-)[0]
-upwell_long = f.select_by_identity(
-    "surface_upwelling_longwave_flux_in_air"
-)[0]
+# 5. Extract the four surface shortwave and longwave radiation fields,
+# corresponding to upwelling and downwelling shortwave and longwave
+# radiation:
+upwell_short = f.select_by_identity("surface_upwelling_shortwave_flux_in_air")[
+    0
+]
+upwell_long = f.select_by_identity("surface_upwelling_longwave_flux_in_air")[0]
 downwell_short = f.select_by_identity(
     "surface_downwelling_shortwave_flux_in_air"
 )[0]
@@ -81,7 +73,7 @@ downwell_long = f.select_by_identity(
 
 
 # %%
-# 7. The fields are defined on a rotated latitude-longitude grid, with
+# 6. The fields are defined on a rotated latitude-longitude grid, with
 # a grid spacing of approximately 0.11 degrees. We can obtain the
 # rotated grid coordinates from the field and retrieve the rotated
 # pole parameters from its coordinate reference:
@@ -93,6 +85,16 @@ parameters = cr.coordinate_conversion.parameters()
 
 north_pole_latitude = parameters["grid_north_pole_latitude"]
 north_pole_longitude = parameters["grid_north_pole_longitude"]
+
+
+# %%
+# 7. Choose the time index to use in the following analysis. A specific
+# datetime could also be selected, but we use an integer index here
+# for simplicity:
+time_index = 900
+time_index_value = (
+    upwell_short.subspace(T=[time_index]).construct("T").datetime_array.item(0)
+)
 
 
 # %%
@@ -120,9 +122,7 @@ upward_radiation_total = upwell_short + upwell_long
 
 # Finally, calculate the net surface radiation as the sum of the
 # net shortwave and net longwave radiation:
-net_surface_radiation = (
-    net_shortwave_radiation + net_longwave_radiation
-)
+net_surface_radiation = net_shortwave_radiation + net_longwave_radiation
 
 
 # %%
@@ -202,6 +202,7 @@ with cfp.gfigure(
     file="radiation_budget",
     rows=3,
     columns=3,
+    top=0.92,
 ):
     # Use a regular string for the newline separator, rather than
     # including it in a raw string, so that it is interpreted as a
@@ -209,53 +210,55 @@ with cfp.gfigure(
     fields = [
         (
             downwell_short,
-            r"$SW_{\downarrow}$" "\n"
-            "Surface downwelling shortwave flux",
+            r"$SW_{\downarrow}$" "\n" "Surface downwelling shortwave flux",
         ),
         (
             upwell_short,
-            r"$SW_{\uparrow}$" "\n"
-            "Surface upwelling shortwave flux",
+            r"$SW_{\uparrow}$" "\n" "Surface upwelling shortwave flux",
         ),
         (
             net_shortwave_radiation,
             r"$SW_{\mathrm{net}} = "
-            r"SW_{\downarrow} - SW_{\uparrow}$" "\n"
+            r"SW_{\downarrow} - SW_{\uparrow}$"
+            "\n"
             "Surface net downward shortwave flux",
         ),
         (
             downwell_long,
-            r"$LW_{\downarrow}$" "\n"
-            "Surface downwelling longwave flux",
+            r"$LW_{\downarrow}$" "\n" "Surface downwelling longwave flux",
         ),
         (
             upwell_long,
-            r"$LW_{\uparrow}$" "\n"
-            "Surface upwelling longwave flux",
+            r"$LW_{\uparrow}$" "\n" "Surface upwelling longwave flux",
         ),
         (
             net_longwave_radiation,
             r"$LW_{\mathrm{net}} = "
-            r"LW_{\downarrow} - LW_{\uparrow}$" "\n"
+            r"LW_{\downarrow} - LW_{\uparrow}$"
+            "\n"
             "Surface net downward longwave flux",
         ),
         (
             downward_radiation_total,
             r"$R_{\downarrow} = "
-            r"SW_{\downarrow} + LW_{\downarrow}$" "\n"
+            r"SW_{\downarrow} + LW_{\downarrow}$"
+            "\n"
             "Total downwelling radiative flux",
         ),
         (
             upward_radiation_total,
             r"$R_{\uparrow} = "
-            r"SW_{\uparrow} + LW_{\uparrow}$" "\n"
+            r"SW_{\uparrow} + LW_{\uparrow}$"
+            "\n"
             "Total upwelling radiative flux",
         ),
         (
             net_surface_radiation,
             r"$R_{\mathrm{net}} = "
+            r"SW_{\mathrm{net}} + LW_{\mathrm{net}} = "
             r"SW_{\downarrow} - SW_{\uparrow} + "
-            r"LW_{\downarrow} - LW_{\uparrow}$" "\n"
+            r"LW_{\downarrow} - LW_{\uparrow}$"
+            "\n"
             "Surface net downward radiative flux",
         ),
     ]
@@ -287,6 +290,6 @@ with cfp.gfigure(
     plt.suptitle(
         r"Surface radiative fluxes (W m$^{-2}$), "
         "measured and calculated, "
-        f"at time index {time_index}",
+        f"at {time_index_value}",
         fontsize=18,
     )
