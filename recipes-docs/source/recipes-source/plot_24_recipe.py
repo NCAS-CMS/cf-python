@@ -16,6 +16,7 @@ import requests
 import cf
 import cfplot as cfp
 
+
 # %%
 # 2. Configure Matplotlib to use LaTeX for text rendering and a serif
 # font:
@@ -25,6 +26,7 @@ plt.rcParams.update({
     "text.usetex": True,
     "font.family": "serif",
 })
+
 
 # %%
 # 3. Access the relevant dataset through the EERIE STAC catalogue.
@@ -45,17 +47,20 @@ item = response.json()
 asset = "eerie-cloud"
 href = item["assets"][asset]["href"]
 
+
 # %%
 # 4. Read the dataset using cf-python. The dataset contains more than
 # 500,000 hourly time points, so we will select a single time slice
 # for the analyses and plots below:
 f = cf.read(href)
 
-# %%
-# 5.  Select one time point from each field to investigate. We will use
-# this in the following steps. You could also extract a specific datetime
-# but we use an index here for simplicity.
+
+# 5. Choose the time index to use in the following analysis. A specific
+# datetime could also be selected, but we use an integer index here
+# for simplicity:
 time_index = 900
+time_index = 900
+
 
 # %%
 # 6. Next, investigate the surface shortwave and longwave radiation
@@ -74,6 +79,7 @@ downwell_long = f.select_by_identity(
     "surface_downwelling_longwave_flux_in_air"
 )[0]
 
+
 # %%
 # 7. The fields are defined on a rotated latitude-longitude grid, with
 # a grid spacing of approximately 0.11 degrees. We can obtain the
@@ -88,6 +94,7 @@ parameters = cr.coordinate_conversion.parameters()
 north_pole_latitude = parameters["grid_north_pole_latitude"]
 north_pole_longitude = parameters["grid_north_pole_longitude"]
 
+
 # %%
 # 8. Select the same time point from each radiation field, using
 # integer indexing to extract the corresponding two-dimensional
@@ -96,6 +103,7 @@ upwell_short = upwell_short.subspace(T=[time_index]).squeeze()
 upwell_long = upwell_long.subspace(T=[time_index]).squeeze()
 downwell_short = downwell_short.subspace(T=[time_index]).squeeze()
 downwell_long = downwell_long.subspace(T=[time_index]).squeeze()
+
 
 # %%
 # 9. Calculate the net shortwave and longwave radiation fluxes.
@@ -117,12 +125,11 @@ net_surface_radiation = (
 )
 
 
-# %%
 # 10. Calculate the surface albedo as the ratio of upwelling to
 # downwelling shortwave radiation. Albedo represents the fraction
 # of incoming shortwave radiation reflected by the surface and
 # is dimensionless. Zero values in the denominator are masked
-# automatically during plotting:
+# automatically by cf-plot when visualising the field:
 surface_albedo = upwell_short / downwell_short
 
 
@@ -167,15 +174,19 @@ with cfp.gfigure(
     file="surface_albedo",
 ):
     cfp.mapset(proj="rotated")
-    cfp.cscale("WhiteYellowOrangeRed")
-    cfp.levs(min=0, max=1, extend="neither")
-
     cfp.rgaxes(
         xpole=north_pole_longitude,
         ypole=north_pole_latitude,
         xvec=lons,
         yvec=lats,
     )
+
+    cfp.cscale("WhiteYellowOrangeRed", ncols=10)
+    # Use an off-white for the lowest colour to distinguish small
+    # albedo values from missing data, which are shown in pure white, by
+    # overriding the first shade in the scale.
+    cfp.plotvars.cs[0] = "#fffae6"
+    cfp.levs(max=1.0, extend="max")
 
     cfp.con(
         surface_albedo,
@@ -194,6 +205,9 @@ with cfp.gfigure(
     rows=3,
     columns=3,
 ):
+    # Use a regular string for the newline separator, rather than
+    # including it in a raw string, so that it is interpreted as a
+    # line break while preserving the LaTeX expressions:
     fields = [
         (
             downwell_short,
