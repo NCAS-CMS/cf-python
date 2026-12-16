@@ -24,17 +24,15 @@ and plots the time series for each buoy station.
 from urllib.parse import quote
 from urllib.request import urlretrieve
 
-import cf
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import xarray as xr
 
+import cf
+
 # 2. Get remote data via an ERDDAP tabledap request
-base_url = (
-    "https://erddap.marine.ie/erddap/tabledap/"
-    "IWaveBNetwork.ncCF"
-)
+base_url = "https://erddap.marine.ie/erddap/tabledap/IWaveBNetwork.ncCF"
 
 query = (
     "station_id,time,SignificantWaveHeight"
@@ -115,10 +113,7 @@ for station in range(ds.sizes["timeseries"]):
     )
 
     height = (
-        ds["SignificantWaveHeight"]
-        .isel(timeseries=station)
-        .compute()
-        .values
+        ds["SignificantWaveHeight"].isel(timeseries=station).compute().values
     )
 
     # Exclude missing time and measurement values
