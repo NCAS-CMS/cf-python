@@ -1,3 +1,13 @@
+Version NEXTVERSION
+-------------------
+
+**2027-??-??**
+
+* Accomodate API change in ``xnetcdf==0.4.0 ``
+  (https://github.com/NCAS-CMS/cf-python/issues/988)
+
+----
+
 Version 3.22.0
 --------------
 
