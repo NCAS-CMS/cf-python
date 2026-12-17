@@ -284,7 +284,7 @@ class read_writeTest(unittest.TestCase):
 
         # Check 'closest_ancestor'
         cf.read(
-            grouped_file,
+            grouped_dir,
             backend_options={
                 "zarr_options": {
                     "cf_mapping": {"dimension_search": "closest_ancestor"}
