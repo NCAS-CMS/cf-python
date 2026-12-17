@@ -91,9 +91,6 @@ north_pole_longitude = parameters["grid_north_pole_longitude"]
 # datetime could also be selected, but we use an integer index here
 # for simplicity:
 time_index = 900
-time_index_value = (
-    upwell_short.subspace(T=[time_index]).construct("T").datetime_array.item(0)
-)
 
 
 # %%
@@ -280,10 +277,10 @@ with cfp.gfigure(
         # Reset the contour levels before plotting the next field:
         cfp.levs()
 
+    datetime_value = upwell_short.coord("T").datetime_array.item(0)
     # Add an overall title describing the plotted quantities:
     plt.suptitle(
         r"Surface radiative fluxes (W m$^{-2}$), "
-        "measured and calculated, "
-        f"at {time_index_value}",
+        f"measured and calculated, at {datetime_value}",
         fontsize=18,
     )
