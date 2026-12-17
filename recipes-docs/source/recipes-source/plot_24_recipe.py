@@ -140,10 +140,7 @@ surface_albedo = upwell_short / downwell_short
 # and the surface albedo have corresponding CF standard names,
 # whereas the total upwelling and downwelling radiation fields do not so
 # should be described using long names.
-net_shortwave_radiation.set_property(
-    "standard_name",
-    "surface_net_downward_shortwave_flux",
-)
+net_shortwave_radiation.standard_name = "surface_net_downward_shortwave_flux"
 net_longwave_radiation.set_property(
     "standard_name",
     "surface_net_downward_longwave_flux",
