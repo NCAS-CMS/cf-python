@@ -2,11 +2,15 @@
 Surface radiation budget from EERIE catalogue data
 ==================================================
 
-In this recipe, we will read surface radiation fluxes from the EERIE
-CORDEX-CMIP6 catalogue, then calculate and plot the net shortwave,
-net longwave and total radiative fluxes at the surface. We will also
-calculate and visualise the surface shortwave albedo using the
-upwelling and downwelling shortwave radiation fluxes.
+In this recipe, we will access hourly CORDEX-CMIP6 data from the
+EERIE catalogue using its Kerchunk-backed cloud asset and cf-python.
+Kerchunk enables remote access to the underlying data without need
+to download the original files.
+
+We will then calculate and plot
+the net shortwave, net longwave and total radiative fluxes at the
+surface. We will also calculate and visualise the surface shortwave
+albedo using the upwelling and downwelling shortwave radiation fluxes.
 """
 
 # %%
@@ -44,15 +48,22 @@ response.raise_for_status()
 item = response.json()
 
 # The dkrz-disk asset requires internal DKRZ access, so we use the
-# eerie-cloud asset instead, which can be accessed externally:
+# eerie-cloud asset instead, which provides external access through
+# a Kerchunk-backed endpoint:
 asset = "eerie-cloud"
 href = item["assets"][asset]["href"]
 
 
 # %%
-# 4. Read the dataset using cf-python. The dataset contains more than
-# 500,000 hourly time points, so we will select a single time slice
-# for the analyses and plots below:
+# 4. Read the dataset using cf-python. The eerie-cloud asset provides
+# access to the underlying data through Kerchunk, which creates a
+# virtual representation of the original files using references to
+# their data locations. This allows cf-python to access the data
+# remotely, retrieving only the required data rather than downloading
+# the complete dataset.
+#
+# The dataset contains more than 500,000 hourly time points, so we
+# will select a single time slice for the analyses and plots next.
 f = cf.read(href)
 
 
