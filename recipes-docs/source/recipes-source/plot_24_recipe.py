@@ -20,9 +20,13 @@ import requests
 import cf
 import cfplot as cfp
 
+
 # %%
 # 2. Configure Matplotlib to use LaTeX for text rendering and a serif
-# font:
+# font. This requires a local LaTeX installation with the relevant
+# packages and tools available. If these are not installed, comment
+# out the following step which defaults to using Matplotlib's default text
+# rendering instead:
 import matplotlib.pyplot as plt
 
 plt.rcParams.update(
