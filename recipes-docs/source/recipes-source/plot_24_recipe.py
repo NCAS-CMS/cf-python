@@ -61,7 +61,8 @@ f = cf.read(href)
 # corresponding to upwelling and downwelling shortwave and longwave
 # radiation:
 upwell_short = f.select("surface_upwelling_shortwave_flux_in_air")[0]
-upwell_long = f.select_by_identity("surface_upwelling_longwave_flux_in_air")[0]
+upwell_long = f.select("surface_upwelling_longwave_flux_in_air")[0]
+# Another way to access given fields is with the longhand 'select_by_identity':
 downwell_short = f.select_by_identity(
     "surface_downwelling_shortwave_flux_in_air"
 )[0]
@@ -139,18 +140,16 @@ surface_albedo = upwell_short / downwell_short
 # whereas the total upwelling and downwelling radiation fields do not so
 # should be described using long names.
 net_shortwave_radiation.standard_name = "surface_net_downward_shortwave_flux"
-net_longwave_radiation.set_property(
-    "standard_name",
-    "surface_net_downward_longwave_flux",
-)
-surface_albedo.set_property(
-    "standard_name",
-    "surface_albedo",
-)
+net_longwave_radiation.standard_name = "surface_net_downward_longwave_flux"
+surface_albedo.standard_name = "surface_albedo"
+# Setting a standard name can also be achieved in this way, which can be
+# used more generally to set a property:
 net_surface_radiation.set_property(
     "standard_name",
     "surface_net_downward_radiative_flux",
 )
+# Similarly with the long name, we can set it via assigning to the 'long_name'
+# attribute or by setting the new value as a property with 'set_property':
 downward_radiation_total.set_property(
     "long_name",
     "Total downwelling shortwave and longwave radiative flux",
