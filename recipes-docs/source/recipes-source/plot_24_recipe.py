@@ -60,9 +60,7 @@ f = cf.read(href)
 # 5. Extract the four surface shortwave and longwave radiation fields,
 # corresponding to upwelling and downwelling shortwave and longwave
 # radiation:
-upwell_short = f.select_by_identity("surface_upwelling_shortwave_flux_in_air")[
-    0
-]
+upwell_short = f.select("surface_upwelling_shortwave_flux_in_air")[0]
 upwell_long = f.select_by_identity("surface_upwelling_longwave_flux_in_air")[0]
 downwell_short = f.select_by_identity(
     "surface_downwelling_shortwave_flux_in_air"
