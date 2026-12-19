@@ -408,7 +408,7 @@ class read(cfdm.read):
         ignore_read_error=False,
         fmt=None,
         file_type=None,
-        group_dimension_search="closest_ancestor",
+        group_dimension_search=None,
         filesystem=None,
         legacy_um_backend=False,
         netcdf_backend=None,
