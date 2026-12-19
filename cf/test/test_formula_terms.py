@@ -917,6 +917,44 @@ class FormulaTermsTest(unittest.TestCase):
                 f"\n{x.bounds.array}\n{a.bounds.array}",
             )
 
+    def test_atmosphere_sleve_coordinate_zsurf2_only(self):
+        # Test atmosphere_sleve_coordinate when zsurf1 is omitted
+        # (defaults to zero) and zsurf2 spans a non-vertical axis.
+        f, _, _ = _formula_terms("atmosphere_sleve_coordinate")
+
+        c = cf.DomainAxis()
+        c.set_size(2)
+        c.nc_set_dimension("x")
+        axisX = f.set_construct(c, key="domainaxis2", copy=False)
+        f.set_data(
+            cf.Data([[0, 1], [2, 3], [4, 5]], units="K", dtype="f8"),
+            axes=("domainaxis1", axisX),
+        )
+
+        cr = f.coordinate_reference()
+        cc = cr.coordinate_conversion
+        f.del_construct(cc.get_domain_ancillary("zsurf1"))
+        cc.set_domain_ancillary("zsurf1", None)
+        f.del_construct(cc.get_domain_ancillary("zsurf2"))
+
+        zsurf2 = cf.DomainAncillary()
+        zsurf2.set_data(cf.Data([10.0, 20.0], units="m", dtype="f8"))
+        zsurf2_key = f.set_construct(zsurf2, axes=axisX, copy=False)
+        cc.set_domain_ancillary("zsurf2", zsurf2_key)
+
+        g, key = f.compute_vertical_coordinates(key=True, verbose=None)
+        x = g.auxiliary_coordinate(key)
+
+        self.assertEqual(x.shape, (3, 2))
+        self.assertEqual(g.get_data_axes(key), ("domainaxis1", "domainaxis2"))
+
+        expected = cf.Data(
+            [[100.45, 105.45], [200.36, 204.36], [300.27, 303.27]],
+            units="m",
+            dtype="f8",
+        )
+        self.assertTrue(x.data.equals(expected, atol=1e-5, rtol=1e-5))
+
 
 if __name__ == "__main__":
     print("Run date:", datetime.datetime.now())

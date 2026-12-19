@@ -1198,7 +1198,7 @@ class FormulaTerms(metaclass=DocstringRewriteMeta):
             zsurf_axes = zsurf1_axes
         elif zsurf1_axes is not None:
             zsurf_axes = zsurf1_axes
-        elif zsurf1_axes is not None:
+        elif zsurf2_axes is not None:
             zsurf_axes = zsurf2_axes
         else:
             zsurf_axes = ()
