@@ -445,8 +445,14 @@ class Field(mixin.FieldDomain, mixin.PropertiesData, cfdm.Field):
         for axis, size in zip(data_axes, new_data.shape):
             domain_axes[axis].set_size(size)
 
-        # Record which axes were cyclic before the subspace
-        org_cyclic = [data_axes.index(axis) for axis in new.cyclic()]
+        # A cyclic domain axis need not span the field data (e.g. a
+        # scalar longitude). Only data axes are being subspaced here.
+        cyclic = new.cyclic()
+        if not cyclic.issubset(domain_axes):
+            unknown = cyclic.difference(domain_axes)
+            raise ValueError(f"Unknown cyclic domain axes: {unknown}")
+
+        org_cyclic = [i for i, axis in enumerate(data_axes) if axis in cyclic]
 
         # Set the subspaced data
         new.set_data(new_data, axes=data_axes, copy=False)
