@@ -680,6 +680,27 @@ class FieldTest(unittest.TestCase):
         g = f[:, 0]
         self.assertEqual(g.data.cyclic(), set())
 
+    def test_Field_subspace_with_scalar_cyclic_longitude(self):
+        f = cf.Field()
+        time = f.set_construct(cf.DomainAxis(3))
+        lon = f.set_construct(cf.DomainAxis(1))
+        f.set_data(cf.Data([1, 2, 3]), axes=[time])
+        coord = cf.DimensionCoordinate(
+            properties={"standard_name": "longitude"},
+            data=cf.Data([180.0], units="degrees_east"),
+            bounds=cf.Bounds(
+                data=cf.Data([[0.0, 360.0]], units="degrees_east")
+            ),
+        )
+        f.set_construct(coord, axes=[lon])
+        self.assertEqual(f.cyclic(), {lon})
+
+        g = f[1:]
+        numpy.testing.assert_array_equal(g.array, [2, 3])
+        self.assertEqual(g.cyclic(), {lon})
+        self.assertFalse(g.data.cyclic())
+        self.assertTrue(g.dimension_coordinate("X").equals(coord))
+
     def test_Field__setitem__(self):
         f = self.f.copy().squeeze()
 
